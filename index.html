@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ポケモン体重比較クイズ</title>
+    <meta name="description" content="2匹のポケモンを比較して、どちらが重いかを当てるクイズゲーム！全世代のポケモンが登場します。">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;900&family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- パーティクル背景 -->
+    <div id="particles"></div>
+
+    <!-- スタート画面 -->
+    <div id="start-screen" class="screen active">
+        <div class="start-content">
+            <div class="logo-container">
+                <div class="pokeball-icon">
+                    <div class="pokeball-top"></div>
+                    <div class="pokeball-center"></div>
+                    <div class="pokeball-bottom"></div>
+                </div>
+                <h1 class="game-title">
+                    <span class="title-line">ポケモン</span>
+                    <span class="title-line accent">体重比較クイズ</span>
+                </h1>
+            </div>
+            <p class="game-description">2匹のポケモンが登場！<br>どちらが重いか当てよう！</p>
+            <div class="difficulty-select">
+                <p class="difficulty-label">難易度を選択</p>
+                <div class="difficulty-buttons">
+                    <button class="difficulty-btn" data-difficulty="easy" id="btn-easy">
+                        <span class="diff-icon">⭐</span>
+                        <span class="diff-name">かんたん</span>
+                        <span class="diff-desc">初代のみ</span>
+                    </button>
+                    <button class="difficulty-btn selected" data-difficulty="normal" id="btn-normal">
+                        <span class="diff-icon">⭐⭐</span>
+                        <span class="diff-name">ふつう</span>
+                        <span class="diff-desc">全世代</span>
+                    </button>
+                    <button class="difficulty-btn" data-difficulty="hard" id="btn-hard">
+                        <span class="diff-icon">⭐⭐⭐</span>
+                        <span class="diff-name">むずかしい</span>
+                        <span class="diff-desc">体重近い組</span>
+                    </button>
+                </div>
+            </div>
+            <button id="start-btn" class="primary-btn pulse-animation">
+                <span>ゲームスタート！</span>
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- ゲーム画面 -->
+    <div id="game-screen" class="screen">
+        <!-- ヘッダー -->
+        <header id="game-header">
+            <div class="header-left">
+                <div class="score-display" id="score-display">
+                    <span class="score-label">スコア</span>
+                    <span class="score-value" id="score-value">0</span>
+                </div>
+            </div>
+            <div class="header-center">
+                <div class="round-display">
+                    <span class="round-label">Round</span>
+                    <span class="round-value" id="round-value">1</span>
+                    <span class="round-total">/ 10</span>
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="streak-display" id="streak-display">
+                    <span class="streak-icon">🔥</span>
+                    <span class="streak-value" id="streak-value">0</span>
+                    <span class="streak-label">連続</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- 質問テキスト -->
+        <div class="question-area">
+            <h2 class="question-text" id="question-text">どちらが重い？</h2>
+            <p class="question-hint" id="question-hint">ポケモンをクリックして選ぼう！</p>
+        </div>
+
+        <!-- バトルエリア -->
+        <div class="battle-area" id="battle-area">
+            <!-- 左のポケモン -->
+            <div class="pokemon-card" id="pokemon-left" data-side="left">
+                <div class="card-glow"></div>
+                <div class="pokemon-image-container">
+                    <div class="loading-spinner" id="loading-left">
+                        <div class="spinner"></div>
+                    </div>
+                    <img class="pokemon-image" id="img-left" src="" alt="" loading="eager">
+                </div>
+                <div class="pokemon-info">
+                    <h3 class="pokemon-name" id="name-left">???</h3>
+                    <div class="pokemon-types" id="types-left"></div>
+                    <div class="weight-reveal" id="weight-left">
+                        <span class="weight-icon">⚖️</span>
+                        <span class="weight-value">??.? kg</span>
+                    </div>
+                </div>
+                <div class="card-overlay" id="overlay-left"></div>
+            </div>
+
+            <!-- VS -->
+            <div class="vs-container">
+                <div class="vs-badge">
+                    <span>VS</span>
+                </div>
+            </div>
+
+            <!-- 右のポケモン -->
+            <div class="pokemon-card" id="pokemon-right" data-side="right">
+                <div class="card-glow"></div>
+                <div class="pokemon-image-container">
+                    <div class="loading-spinner" id="loading-right">
+                        <div class="spinner"></div>
+                    </div>
+                    <img class="pokemon-image" id="img-right" src="" alt="" loading="eager">
+                </div>
+                <div class="pokemon-info">
+                    <h3 class="pokemon-name" id="name-right">???</h3>
+                    <div class="pokemon-types" id="types-right"></div>
+                    <div class="weight-reveal" id="weight-right">
+                        <span class="weight-icon">⚖️</span>
+                        <span class="weight-value">??.? kg</span>
+                    </div>
+                </div>
+                <div class="card-overlay" id="overlay-right"></div>
+            </div>
+        </div>
+
+        <!-- 結果表示 -->
+        <div class="result-area" id="result-area">
+            <div class="result-message" id="result-message"></div>
+            <button class="primary-btn next-btn" id="next-btn">
+                <span>次のポケモン</span>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- 結果画面 -->
+    <div id="result-screen" class="screen">
+        <div class="result-content">
+            <div class="result-trophy" id="result-trophy"></div>
+            <h2 class="result-title" id="result-title">ゲーム終了！</h2>
+            <div class="final-score-container">
+                <div class="final-score-circle" id="final-score-circle">
+                    <svg viewBox="0 0 120 120">
+                        <circle class="score-bg" cx="60" cy="60" r="54"/>
+                        <circle class="score-progress" id="score-progress" cx="60" cy="60" r="54"/>
+                    </svg>
+                    <div class="final-score-text">
+                        <span class="final-score-num" id="final-score-num">0</span>
+                        <span class="final-score-total">/ 10</span>
+                    </div>
+                </div>
+            </div>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <span class="stat-icon">✅</span>
+                    <span class="stat-value" id="stat-correct">0</span>
+                    <span class="stat-label">正解</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-icon">🔥</span>
+                    <span class="stat-value" id="stat-best-streak">0</span>
+                    <span class="stat-label">最高連続正解</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-icon">⏱️</span>
+                    <span class="stat-value" id="stat-time">0s</span>
+                    <span class="stat-label">プレイ時間</span>
+                </div>
+            </div>
+            <p class="result-comment" id="result-comment"></p>
+            <div class="result-buttons">
+                <button class="primary-btn" id="retry-btn">
+                    <span>もう一度プレイ</span>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+                </button>
+                <button class="secondary-btn" id="home-btn">
+                    <span>タイトルに戻る</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 正解/不正解エフェクト -->
+    <div id="answer-effect" class="answer-effect">
+        <span id="effect-text"></span>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
